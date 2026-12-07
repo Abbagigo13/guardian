@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-obsidian: #141414;
+  --color-obsidian-surface: #1A1A1A;
+  --color-obsidian-border: #262626;
+  --color-alabaster: #EAE7E1;
+  --color-alabaster-soft: #F4F2EE;
+  --color-stone-border: #D8D4CC;
+  --color-cobalt: #1A3BFF;
+  --color-cobalt-hover: #254EDB;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+  }
+
+  code, pre, kbd, samp {
+    font-family: var(--font-mono);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.bg-grid-dark {
+  background-image: radial-gradient(#262626 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.bg-grid-light {
+  background-image: radial-gradient(#DCD8D0 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@keyframes packetFlow {
+  0% {
+    stroke-dashoffset: 48;
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.25;
+  }
+}
+
+.animate-packet {
+  stroke-dasharray: 8 8;
+  animation: packetFlow 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-packet {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
