@@ -1,0 +1,164 @@
+{
+  "sponsor": "0xB54CE6a12D270e76c035175fBB659Ce6eFe4866B",
+  "before": {
+    "label": "before",
+    "block": 34251342,
+    "accounts": {
+      "A": {
+        "address": "0x64d7a5CbC5350e5a510b5D7D82B8e74b8aBe2a54",
+        "balanceWei": "19979000000000000",
+        "authorized": true,
+        "quotaRemaining": 3
+      },
+      "B": {
+        "address": "0x6e9BFbC0b70Ac467De196F423C539f88081B2639",
+        "balanceWei": "19979000000000000",
+        "authorized": true,
+        "quotaRemaining": 3
+      },
+      "C": {
+        "address": "0xC462FE9e0021EFb98A2c8080fcB7318090516DDf",
+        "balanceWei": "18799923998820924",
+        "authorized": false,
+        "quotaRemaining": 0
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "A1",
+      "title": "C claims A's identity in ctx.sender",
+      "caller": "C",
+      "expected": "SenderMismatch",
+      "observed": "SenderMismatch",
+      "txHash": "0x4d412414fc855281298580fa7936892f8167182e5e515b790867ace174b56144",
+      "block": 34251352,
+      "status": 0,
+      "gasUsed": "28780",
+      "feePaidWei": "28780000028780",
+      "callerBalanceDeltaWei": "-28780000028780",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0x4d412414fc855281298580fa7936892f8167182e5e515b790867ace174b56144",
+      "pass": true
+    },
+    {
+      "id": "A2",
+      "title": "C claims A's identity via payerData",
+      "caller": "C",
+      "expected": "NotAuthorized",
+      "observed": "NotAuthorized",
+      "txHash": "0x0ce9caf1717b703f016d9c82042746af1ad20c61c3dd3b9767ff8362a8f273a5",
+      "block": 34251359,
+      "status": 0,
+      "gasUsed": "35899",
+      "feePaidWei": "35899000035899",
+      "callerBalanceDeltaWei": "-35899000035899",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0x0ce9caf1717b703f016d9c82042746af1ad20c61c3dd3b9767ff8362a8f273a5",
+      "pass": true
+    },
+    {
+      "id": "A3",
+      "title": "A uses a different function selector",
+      "caller": "A",
+      "expected": "TargetNotAllowed",
+      "observed": "TargetNotAllowed",
+      "txHash": "0x52ac2959b14559a21f661baf839ba4bf280718d337bec79ebba8e7fa0489c890",
+      "block": 34251366,
+      "status": 0,
+      "gasUsed": "30630",
+      "feePaidWei": "30630000030630",
+      "callerBalanceDeltaWei": "-30630000030630",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0x52ac2959b14559a21f661baf839ba4bf280718d337bec79ebba8e7fa0489c890",
+      "pass": true
+    },
+    {
+      "id": "A4",
+      "title": "A targets a different contract",
+      "caller": "A",
+      "expected": "TargetNotAllowed",
+      "observed": "TargetNotAllowed",
+      "txHash": "0xc622e160fa3da437e69508522f75f00e397bafd0da922b9fbe88756ac3133e47",
+      "block": 34251373,
+      "status": 0,
+      "gasUsed": "30746",
+      "feePaidWei": "30746000030746",
+      "callerBalanceDeltaWei": "-30746000030746",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0xc622e160fa3da437e69508522f75f00e397bafd0da922b9fbe88756ac3133e47",
+      "pass": true
+    },
+    {
+      "id": "A5",
+      "title": "A sends non-zero value",
+      "caller": "A",
+      "expected": "ValueNotAllowed",
+      "observed": "ValueNotAllowed",
+      "txHash": "0x9304c89ca60cf19954db2fa60513a53891328e5c6dda2b9dafc5e2698fcca464",
+      "block": 34251379,
+      "status": 0,
+      "gasUsed": "28810",
+      "feePaidWei": "28810000028810",
+      "callerBalanceDeltaWei": "-28810000028810",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0x9304c89ca60cf19954db2fa60513a53891328e5c6dda2b9dafc5e2698fcca464",
+      "pass": true
+    },
+    {
+      "id": "A6",
+      "title": "A inflates gas limit above the cap",
+      "caller": "A",
+      "expected": "GasLimitTooHigh",
+      "observed": "GasLimitTooHigh",
+      "txHash": "0x1dca538ee0dcf8bfcf06ee82a414211b12e9d4dc272d399b57e7e82854b6e88e",
+      "block": 34251385,
+      "status": 0,
+      "gasUsed": "31203",
+      "feePaidWei": "31203000031203",
+      "callerBalanceDeltaWei": "-31203000031203",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0x1dca538ee0dcf8bfcf06ee82a414211b12e9d4dc272d399b57e7e82854b6e88e",
+      "pass": true
+    },
+    {
+      "id": "CTRL",
+      "title": "Account B control: valid request",
+      "caller": "B",
+      "expected": "OK",
+      "observed": "OK",
+      "txHash": "0xc7ba8984a55692db5ac76bc5ae065b91fa2e9f3507094941de04f0172e537c69",
+      "block": 34251390,
+      "status": 1,
+      "gasUsed": "41967",
+      "feePaidWei": "41967000041967",
+      "callerBalanceDeltaWei": "-41967000041967",
+      "explorer": "https://atlantic.pharosscan.xyz/tx/0xc7ba8984a55692db5ac76bc5ae065b91fa2e9f3507094941de04f0172e537c69",
+      "pass": true
+    }
+  ],
+  "after": {
+    "label": "after",
+    "block": 34251391,
+    "accounts": {
+      "A": {
+        "address": "0x64d7a5CbC5350e5a510b5D7D82B8e74b8aBe2a54",
+        "balanceWei": "19857610999878611",
+        "authorized": true,
+        "quotaRemaining": 3
+      },
+      "B": {
+        "address": "0x6e9BFbC0b70Ac467De196F423C539f88081B2639",
+        "balanceWei": "19937032999958033",
+        "authorized": true,
+        "quotaRemaining": 2
+      },
+      "C": {
+        "address": "0xC462FE9e0021EFb98A2c8080fcB7318090516DDf",
+        "balanceWei": "18735244998756245",
+        "authorized": false,
+        "quotaRemaining": 0
+      }
+    }
+  },
+  "checks": {
+    "A_quota_unchanged": true,
+    "B_quota_used_exactly_once": true,
+    "C_still_unauthorized": true,
+    "all_cases_passed": true
+  }
+}

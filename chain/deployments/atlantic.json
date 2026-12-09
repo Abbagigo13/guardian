@@ -1,0 +1,20 @@
+{
+  "network": "pharosAtlantic",
+  "chainId": 688689,
+  "guardianSponsor": "0xB54CE6a12D270e76c035175fBB659Ce6eFe4866B",
+  "owner": "0xC462FE9e0021EFb98A2c8080fcB7318090516DDf",
+  "deployTx": "0xe9df36dc87f9aec97ba68ef41f4a2a8ddadb15411428411d545c1f675fe068df",
+  "deployBlock": 34251144,
+  "cooldownSeconds": 10,
+  "maxFeePerGasCapWei": "50000000000",
+  "referenceTarget": "0x0cEF3089d813b16430De2cbEb978a53443334af4",
+  "executeSelector": "0xfe0d94c1",
+  "maxGasLimit": 100000,
+  "quotaPerAccount": 3,
+  "setupTxs": {
+    "deployTarget": "0xe36091e5e49dcfbb01b1061d9c36f1f6132a081ee87a8e0dc45052c2356f1a60",
+    "setPolicy": "0x1887a4724457c35dff8e6725e0ed13913994631bf8f3022f7f1da484a94e0621",
+    "setAccountA": "0xdd8827348347cb73865d34e1a5c3dc7c6d796622d707c50267899f10164e587f",
+    "setAccountB": "0xd0d11253fa432917e1467e7c1a7f16cc24ad71209dc7c733dac13403ad10f58f"
+  }
+}
