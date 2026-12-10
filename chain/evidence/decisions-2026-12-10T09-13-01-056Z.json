@@ -1,0 +1,150 @@
+{
+  "sponsor": "0xC08CD32E08C003510b6d26b94b636cA38dbd6Ce4",
+  "block": 34307833,
+  "rows": [
+    {
+      "id": "P1",
+      "title": "A sends run(1)",
+      "caller": "A",
+      "inputs": {
+        "sender": "0x64d7a5CbC5350e5a510b5D7D82B8e74b8aBe2a54",
+        "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+        "selector": "0xa444f5e9",
+        "value": "0",
+        "gasLimit": 60000,
+        "maxFeePerGasGwei": 1
+      },
+      "decision": "Approved",
+      "reason": "all policy checks pass",
+      "quotaOfSender": 3
+    },
+    {
+      "id": "P2",
+      "title": "B sends run(1) (control)",
+      "caller": "B",
+      "inputs": {
+        "sender": "0x6e9BFbC0b70Ac467De196F423C539f88081B2639",
+        "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+        "selector": "0xa444f5e9",
+        "value": "0",
+        "gasLimit": 60000,
+        "maxFeePerGasGwei": 1
+      },
+      "decision": "Approved",
+      "reason": "all policy checks pass",
+      "quotaOfSender": 3
+    },
+    {
+      "id": "P3",
+      "title": "C sends the same run(1) (no grant)",
+      "caller": "C",
+      "inputs": {
+        "sender": "0xC462FE9e0021EFb98A2c8080fcB7318090516DDf",
+        "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+        "selector": "0xa444f5e9",
+        "value": "0",
+        "gasLimit": 60000,
+        "maxFeePerGasGwei": 1
+      },
+      "decision": "NotAuthorized",
+      "reason": "account has no grant",
+      "quotaOfSender": 0
+    },
+    {
+      "id": "P4",
+      "title": "C claims A's identity in ctx.sender",
+      "caller": "C",
+      "inputs": {
+        "sender": "0x64d7a5CbC5350e5a510b5D7D82B8e74b8aBe2a54",
+        "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+        "selector": "0xa444f5e9",
+        "value": "0",
+        "gasLimit": 60000,
+        "maxFeePerGasGwei": 1
+      },
+      "decision": "SenderMismatch",
+      "reason": "ctx.sender differs from the account making the request (identity spoof)",
+      "quotaOfSender": 3
+    },
+    {
+      "id": "P5",
+      "title": "A calls ping() (selector not allowlisted)",
+      "caller": "A",
+      "inputs": {
+        "sender": "0x64d7a5CbC5350e5a510b5D7D82B8e74b8aBe2a54",
+        "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+        "selector": "0x5c36b186",
+        "value": "0",
+        "gasLimit": 60000,
+        "maxFeePerGasGwei": 1
+      },
+      "decision": "TargetNotAllowed",
+      "reason": "target and selector are not on the allowlist",
+      "quotaOfSender": 3
+    },
+    {
+      "id": "P6",
+      "title": "A targets a different contract",
+      "caller": "A",
+      "inputs": {
+        "sender": "0x64d7a5CbC5350e5a510b5D7D82B8e74b8aBe2a54",
+        "to": "0xC462FE9e0021EFb98A2c8080fcB7318090516DDf",
+        "selector": "0xa444f5e9",
+        "value": "0",
+        "gasLimit": 60000,
+        "maxFeePerGasGwei": 1
+      },
+      "decision": "TargetNotAllowed",
+      "reason": "target and selector are not on the allowlist",
+      "quotaOfSender": 3
+    },
+    {
+      "id": "P7",
+      "title": "A sends non-zero value",
+      "caller": "A",
+      "inputs": {
+        "sender": "0x64d7a5CbC5350e5a510b5D7D82B8e74b8aBe2a54",
+        "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+        "selector": "0xa444f5e9",
+        "value": "1",
+        "gasLimit": 60000,
+        "maxFeePerGasGwei": 1
+      },
+      "decision": "ValueNotAllowed",
+      "reason": "sponsored calls may not carry value",
+      "quotaOfSender": 3
+    },
+    {
+      "id": "P8",
+      "title": "A inflates gas limit above the cap",
+      "caller": "A",
+      "inputs": {
+        "sender": "0x64d7a5CbC5350e5a510b5D7D82B8e74b8aBe2a54",
+        "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+        "selector": "0xa444f5e9",
+        "value": "0",
+        "gasLimit": 200001,
+        "maxFeePerGasGwei": 1
+      },
+      "decision": "GasLimitTooHigh",
+      "reason": "gas limit exceeds the per-selector cap",
+      "quotaOfSender": 3
+    },
+    {
+      "id": "P9",
+      "title": "A signs maxFeePerGas 11 gwei",
+      "caller": "A",
+      "inputs": {
+        "sender": "0x64d7a5CbC5350e5a510b5D7D82B8e74b8aBe2a54",
+        "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+        "selector": "0xa444f5e9",
+        "value": "0",
+        "gasLimit": 60000,
+        "maxFeePerGasGwei": 11
+      },
+      "decision": "FeeTooHigh",
+      "reason": "maxFeePerGas exceeds the sponsor's fee ceiling",
+      "quotaOfSender": 3
+    }
+  ]
+}

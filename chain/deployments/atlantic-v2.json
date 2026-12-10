@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "network": "pharosAtlantic",
+  "chainId": 688689,
+  "guardianSponsor": "0xC08CD32E08C003510b6d26b94b636cA38dbd6Ce4",
+  "owner": "0xC462FE9e0021EFb98A2c8080fcB7318090516DDf",
+  "registry": "0x6971878d08a820dcd2ac83a879752788ade4f6c5",
+  "referenceApp": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+  "runSelector": "0xa444f5e9",
+  "feeCapWei": "10000000000",
+  "gasCapPerCall": 200000,
+  "quotaPerAccount": 3,
+  "deployBlock": 34307543,
+  "txs": {
+    "deploy": "0x0f2c934b2931f514b8ace39858e53a4544efe5890ef7929f85a6fabfa5e11409",
+    "setPolicy": "0x57c44db70c90ba8d71b8e2278dc872df3c0ff9eab4505945e380f94d6602c40c",
+    "grantA": "0xa553bfd41beac2f97b939614d405b15b185afd88843bd45670a5499a87f854b5",
+    "grantB": "0x8ae81c4dd93093e7150318cb4e0b352d4ab1ffed67a997330b57a804fa1f368f",
+    "setVaultMaxGasPrice": "0xd7ea6b75156ce0f36fd14cf0cfdc690e47d5b1bac6182847bd9e60d3b3dc2ad3",
+    "unpause": "0x8c45d4e0501b0ae0b29d2dc288f21a28acf6edeedbe0e50cade60f6e4d5d6b81"
+  }
+}

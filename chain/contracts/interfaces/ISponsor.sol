@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @notice Pharos native sponsored transaction (type 0x53) payer interface.
-/// Source of truth: PharosNetwork/pharos-proposal, proposals/sponsored_transaction.md
+/// @notice Pharos Atlantic 8-field native sponsorship interface (willPay selector 0x1e0cf379).
+/// Field layout matches the official starter kit's ISponsor.sol (Atlantic v0.19.0).
 struct Call {
     address to;
     uint256 value;
@@ -15,16 +15,23 @@ struct PaymentContext {
     uint64 nonce;
     uint64 gasLimit;
     uint256 maxFeePerGas;
-    uint256 maxPriorityFeePerGas;
+    uint256 effectivePriorityFeePerGas;
     Call[] calls;
     bytes payerData;
 }
 
-interface IERC165 {
-    function supportsInterface(bytes4 interfaceId) external view returns (bool);
+interface ISponsor {
+    /// @dev Writes persist only if this returns canonical `true`.
+    function willPay(PaymentContext calldata ctx) external returns (bool);
 }
 
-/// @dev Interface id of ISponsor is 0x1e0cf379 (the selector of willPay).
-interface ISponsor {
-    function willPay(PaymentContext calldata ctx) external returns (bool willing);
+interface ISponsorRegistry {
+    function lock() external payable;
+    function lockFor(address sponsor) external payable;
+    function lockedBalanceOf(address sponsor) external view returns (uint256);
+    function setMaxGasPrice(uint256 maxGasPrice) external;
+    function maxGasPriceOf(address sponsor) external view returns (uint256);
+    function withdraw(uint256 amount) external;
+    function claim() external;
+    function withdrawalOf(address sponsor) external view returns (uint256 amount, uint256 readyBlock);
 }
