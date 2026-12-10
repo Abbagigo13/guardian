@@ -5,163 +5,139 @@ export const RPC_URL = 'https://atlantic.dplabs-internal.com';
 export const EXPLORER = 'https://atlantic.pharosscan.xyz';
 export const REPO_URL = 'https://github.com/Abbagigo13/guardian';
 
-// ---- Saved, committed evidence (produced by chain/scripts/*.js) ---------------------------
+// ---- Committed deployment and evidence files (produced by chain/scripts/*.js) --------------
 export interface Deployments {
   guardianSponsor: string;
   owner: string;
-  deployTx: string;
-  deployBlock: number;
-  cooldownSeconds: number;
-  maxFeePerGasCapWei: string;
-  referenceTarget: string;
-  executeSelector: string;
-  maxGasLimit: number;
+  registry: string;
+  referenceApp: string;
+  runSelector: string;
+  feeCapWei: string;
+  gasCapPerCall: number;
   quotaPerAccount: number;
-  setupTxs: Record<string, string>;
+  deployBlock: number;
+  txs: Record<string, string | null>;
 }
 
-export interface AccountSnapshot {
-  address: string;
-  balanceWei: string;
-  authorized: boolean;
-  quotaRemaining: number;
-}
-
-export interface EvidenceRow {
+export interface DecisionRow {
   id: string;
   title: string;
-  caller: 'A' | 'B' | 'C';
-  expected: string;
-  observed: string;
-  txHash: string;
-  block: number;
-  status: number;
-  gasUsed: string;
-  feePaidWei: string;
-  callerBalanceDeltaWei: string;
-  explorer: string;
-  pass: boolean;
+  caller: string;
+  inputs: { sender: string; to: string; selector: string; value: string; gasLimit: number; maxFeePerGasGwei: number };
+  decision: string;
+  reason: string;
 }
 
-export interface Evidence {
+export interface DecisionsFile {
   sponsor: string;
-  before: { block: number; accounts: Record<'A' | 'B' | 'C', AccountSnapshot> };
-  after: { block: number; accounts: Record<'A' | 'B' | 'C', AccountSnapshot> };
-  rows: EvidenceRow[];
-  checks: Record<string, boolean>;
+  block: number;
+  rows: DecisionRow[];
 }
 
-const depFiles = import.meta.glob('../../chain/deployments/atlantic.json', { eager: true, import: 'default' });
-const evFiles = import.meta.glob('../../chain/evidence/boundary-*.json', { eager: true, import: 'default' });
+const depFiles = import.meta.glob('../../chain/deployments/atlantic-v2.json', { eager: true, import: 'default' });
+const decFiles = import.meta.glob('../../chain/evidence/decisions-*.json', { eager: true, import: 'default' });
 
 export const deployments = Object.values(depFiles)[0] as Deployments;
-const evKeys = Object.keys(evFiles).sort();
-export const evidence = evFiles[evKeys[evKeys.length - 1]] as Evidence;
+const decKeys = Object.keys(decFiles).sort();
+export const decisions: DecisionsFile | null = decKeys.length ? (decFiles[decKeys[decKeys.length - 1]] as DecisionsFile) : null;
 
 export const ROLES: Record<'A' | 'B' | 'C', { label: string; description: string; address: string }> = {
-  A: { label: 'Account A', description: 'Authorized, fixed quota', address: evidence.before.accounts.A.address },
-  B: { label: 'Account B', description: 'Authorized, control account', address: evidence.before.accounts.B.address },
-  C: { label: 'Account C', description: 'Zero quota (also the contract owner)', address: evidence.before.accounts.C.address },
+  A: { label: 'Account A', description: 'Granted, fixed quota', address: '0x64d7a5CbC5350e5a510b5D7D82B8e74b8aBe2a54' },
+  B: { label: 'Account B', description: 'Granted, control account', address: '0x6e9BFbC0b70Ac467De196F423C539f88081B2639' },
+  C: { label: 'Account C', description: 'No grant (also the contract owner)', address: '0xC462FE9e0021EFb98A2c8080fcB7318090516DDf' },
 };
 
-// ---- Contract access ---------------------------------------------------------------------
-const CTX = '(uint256 chainId,address sender,uint64 nonce,uint64 gasLimit,uint256 maxFeePerGas,uint256 maxPriorityFeePerGas,(address to,uint256 value,bytes data)[] calls,bytes payerData)';
+// ---- Contract access -------------------------------------------------------------------------
+const CTX =
+  '(uint256 chainId,address sender,uint64 nonce,uint64 gasLimit,uint256 maxFeePerGas,uint256 effectivePriorityFeePerGas,(address to,uint256 value,bytes data)[] calls,bytes payerData)';
 
 const ABI = [
   'function owner() view returns (address)',
   'function paused() view returns (bool)',
-  'function cooldown() view returns (uint64)',
   'function maxFeePerGasCap() view returns (uint256)',
-  'function accounts(address) view returns (bool authorized, uint32 remaining, uint64 lastAt)',
+  'function granted(address) view returns (bool)',
+  'function quota(address) view returns (uint256)',
   'function policies(address,bytes4) view returns (bool allowed, uint64 maxGasLimit)',
+  `function checkPayment(${CTX} ctx) view returns (uint8 decision, uint256 remainingQuota)`,
   `function willPay(${CTX} ctx) returns (bool)`,
-  'error NotOwner()',
-  'error Paused()',
-  'error SenderMismatch()',
-  'error WrongChain()',
-  'error BadCallShape()',
-  'error ValueNotAllowed()',
-  'error TargetNotAllowed()',
-  'error GasLimitTooHigh()',
-  'error GasLimitZero()',
-  'error FeeTooHigh()',
-  'error NotAuthorized()',
-  'error QuotaExhausted()',
-  'error CooldownActive()',
-  'error ZeroAddress()',
+  'function vaultStatus() view returns (uint256 lockedWei, uint256 maxGasPriceWei, uint256 pendingExitWei, uint256 exitReadyBlock)',
 ];
+
+export const DECISION_NAMES = [
+  'Approved', 'Paused', 'WrongChain', 'SenderMismatch', 'BadCallShape', 'ValueNotAllowed',
+  'TargetNotAllowed', 'GasLimitZero', 'GasLimitTooHigh', 'FeeTooHigh', 'NotAuthorized', 'QuotaExhausted',
+];
+
+export const DECISION_HELP: Record<string, string> = {
+  Approved: 'All policy checks pass, so willPay would return true.',
+  Paused: 'The sponsor is paused by its owner.',
+  WrongChain: 'The context chain ID is not Pharos Atlantic (688689).',
+  SenderMismatch: 'The sender named in the request is not the account making it, so a claimed identity is refused.',
+  BadCallShape: 'The request must hold exactly one call with at least a 4-byte selector.',
+  ValueNotAllowed: 'Sponsored calls may not carry value.',
+  TargetNotAllowed: 'This target and function selector are not on the allowlist.',
+  GasLimitZero: 'The gas limit must be greater than zero.',
+  GasLimitTooHigh: 'The gas limit is above the per-selector cap, which stops inflated gas limits from locking up the budget.',
+  FeeTooHigh: 'maxFeePerGas is above the sponsor’s fee ceiling.',
+  NotAuthorized: 'This account has not been granted any sponsorship.',
+  QuotaExhausted: 'This account has used all of its fixed quota.',
+};
 
 const iface = new Interface(ABI);
 const provider = new JsonRpcProvider(RPC_URL, CHAIN_ID, { staticNetwork: true });
 
 function withTimeout<T>(p: Promise<T>, ms = 9000): Promise<T> {
-  return Promise.race([
-    p,
-    new Promise<T>((_, rej) => setTimeout(() => rej(new Error('RPC request timed out')), ms)),
-  ]);
+  return Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error('RPC request timed out')), ms))]);
 }
 
 export interface LiveState {
   blockNumber: number;
   owner: string;
   paused: boolean;
-  cooldown: number;
-  maxFeePerGasCapWei: bigint;
+  feeCapWei: bigint;
   policyAllowed: boolean;
   policyMaxGas: number;
-  accounts: Record<'A' | 'B' | 'C', { authorized: boolean; remaining: number; balanceWei: bigint }>;
+  vaultLockedWei: bigint;
+  vaultMaxGasPriceWei: bigint;
+  accounts: Record<'A' | 'B' | 'C', { granted: boolean; quota: number; balanceWei: bigint }>;
   fetchedAt: string;
 }
 
 export async function fetchLiveState(): Promise<LiveState> {
   const c = new Contract(deployments.guardianSponsor, ABI, provider);
-  const run = async () => {
-    const [blockNumber, owner, paused, cooldown, cap, policy] = await Promise.all([
+  const run = async (): Promise<LiveState> => {
+    const [blockNumber, owner, paused, cap, policy, vault] = await Promise.all([
       provider.getBlockNumber(),
       c.owner(),
       c.paused(),
-      c.cooldown(),
       c.maxFeePerGasCap(),
-      c.policies(deployments.referenceTarget, deployments.executeSelector),
+      c.policies(deployments.referenceApp, deployments.runSelector),
+      c.vaultStatus(),
     ]);
     const keys = ['A', 'B', 'C'] as const;
     const accs = await Promise.all(
       keys.map(async (k) => {
-        const [a, bal] = await Promise.all([c.accounts(ROLES[k].address), provider.getBalance(ROLES[k].address)]);
-        return [k, { authorized: a.authorized as boolean, remaining: Number(a.remaining), balanceWei: bal as bigint }] as const;
+        const [g, q, bal] = await Promise.all([c.granted(ROLES[k].address), c.quota(ROLES[k].address), provider.getBalance(ROLES[k].address)]);
+        return [k, { granted: g as boolean, quota: Number(q), balanceWei: bal as bigint }] as const;
       }),
     );
     return {
       blockNumber,
       owner,
       paused,
-      cooldown: Number(cooldown),
-      maxFeePerGasCapWei: cap as bigint,
+      feeCapWei: cap as bigint,
       policyAllowed: policy.allowed as boolean,
       policyMaxGas: Number(policy.maxGasLimit),
+      vaultLockedWei: vault.lockedWei as bigint,
+      vaultMaxGasPriceWei: vault.maxGasPriceWei as bigint,
       accounts: Object.fromEntries(accs) as LiveState['accounts'],
       fetchedAt: new Date().toLocaleTimeString('en-GB', { hour12: false }),
-    } satisfies LiveState;
+    };
   };
   return withTimeout(run(), 12000);
 }
 
-// ---- Read-only preflight (eth_call of willPay as the chosen caller) -------------------------
-export const ERROR_HELP: Record<string, string> = {
-  SenderMismatch: 'The sender inside the PaymentContext is not the account making the request, so a claimed identity is refused.',
-  WrongChain: 'The context chain ID does not match Pharos Atlantic (688689).',
-  BadCallShape: 'The request must contain exactly one call with at least a 4-byte selector.',
-  ValueNotAllowed: 'Sponsored calls may not carry value.',
-  TargetNotAllowed: 'This target contract and function selector are not on the allowlist.',
-  GasLimitZero: 'Gas limit must be greater than zero.',
-  GasLimitTooHigh: 'The gas limit is above the per-selector cap, which protects the sponsor from inflated gas limits.',
-  FeeTooHigh: 'maxFeePerGas is above the sponsor’s fee ceiling.',
-  NotAuthorized: 'This account is not authorized for sponsorship.',
-  QuotaExhausted: 'This account has used all of its fixed sponsorship quota.',
-  CooldownActive: 'This account must wait for the cooldown to pass before its next sponsored request.',
-  Paused: 'The sponsor is paused by its owner.',
-};
-
+// ---- Read-only preflight -------------------------------------------------------------------
 export interface PreflightInput {
   from: string;
   claimedSender: string;
@@ -174,12 +150,13 @@ export interface PreflightInput {
 
 export interface PreflightResult {
   approved: boolean;
-  errorName?: string;
+  decision?: string;
   detail: string;
+  remainingQuota?: number;
 }
 
-export function encodeExecute(x: number): string {
-  return deployments.executeSelector + zeroPadValue(toBeHex(x), 32).slice(2);
+export function encodeRun(x: number): string {
+  return deployments.runSelector + zeroPadValue(toBeHex(x), 32).slice(2);
 }
 
 export async function runPreflight(inp: PreflightInput): Promise<PreflightResult> {
@@ -189,29 +166,29 @@ export async function runPreflight(inp: PreflightInput): Promise<PreflightResult
     nonce: 0,
     gasLimit: inp.gasLimit,
     maxFeePerGas: BigInt(Math.round(inp.maxFeeGwei * 1e9)),
-    maxPriorityFeePerGas: 1n,
+    effectivePriorityFeePerGas: 0n,
     calls: [{ to: getAddress(inp.target || ZeroAddress), value: inp.valueWei, data: inp.data }],
     payerData: '0x',
   };
-  const calldata = iface.encodeFunctionData('willPay', [ctx]);
   try {
-    const out = await withTimeout(
-      provider.call({ to: deployments.guardianSponsor, from: getAddress(inp.from), data: calldata }),
-    );
-    const [ok] = iface.decodeFunctionResult('willPay', out);
-    return ok
-      ? { approved: true, detail: 'willPay would return true for this request, given the current on-chain quota and cooldown.' }
-      : { approved: false, detail: 'willPay returned false.' };
-  } catch (e) {
-    const err = e as { data?: string; shortMessage?: string; message?: string };
-    if (err.data && err.data !== '0x') {
-      try {
-        const parsed = iface.parseError(err.data);
-        if (parsed) return { approved: false, errorName: parsed.name, detail: ERROR_HELP[parsed.name] ?? 'Rejected by the policy.' };
-      } catch {
-        /* fall through */
-      }
+    if (inp.claimedSender.toLowerCase() !== inp.from.toLowerCase()) {
+      // A caller naming someone else: ask willPay itself, called as the real caller.
+      const out = await withTimeout(
+        provider.call({ to: deployments.guardianSponsor, from: getAddress(inp.from), data: iface.encodeFunctionData('willPay', [ctx]) }),
+      );
+      const [ok] = iface.decodeFunctionResult('willPay', out);
+      return ok
+        ? { approved: true, decision: 'Approved', detail: DECISION_HELP.Approved }
+        : { approved: false, decision: 'SenderMismatch', detail: DECISION_HELP.SenderMismatch };
     }
+    const out = await withTimeout(
+      provider.call({ to: deployments.guardianSponsor, data: iface.encodeFunctionData('checkPayment', [ctx]) }),
+    );
+    const [d, remaining] = iface.decodeFunctionResult('checkPayment', out);
+    const name = DECISION_NAMES[Number(d)] ?? `Unknown(${d})`;
+    return { approved: name === 'Approved', decision: name, detail: DECISION_HELP[name] ?? 'See contract.', remainingQuota: Number(remaining) };
+  } catch (e) {
+    const err = e as { shortMessage?: string; message?: string };
     return { approved: false, detail: `Could not complete the check: ${err.shortMessage ?? err.message ?? 'unknown error'}` };
   }
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Header, Hero, ContractPanel, AccountsPanel, EvidencePanel, Limitations } from './components/Panels';
+import { Header, Hero, ContractPanel, AccountsPanel, ReceiptsPanel, DecisionsPanel, Limitations } from './components/Panels';
 import { Preflight } from './components/Preflight';
 import { fetchLiveState, type LiveState } from './lib/chain';
 
@@ -30,7 +30,8 @@ export default function App() {
         <Hero />
         <ContractPanel live={live} error={error} loading={loading} onRefresh={refresh} />
         <AccountsPanel live={live} />
-        <EvidencePanel />
+        <ReceiptsPanel />
+        <DecisionsPanel />
         <Preflight />
         <Limitations />
       </main>
