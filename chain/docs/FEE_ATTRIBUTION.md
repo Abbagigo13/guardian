@@ -1,36 +1,43 @@
 # Fee attribution
 
-Generated from `evidence/boundary-2026-12-09T12-30-04-908Z.json` by `scripts/report.js`. Sponsor: `0xB54CE6a12D270e76c035175fBB659Ce6eFe4866B`.
+Everything below comes from receipts and balance snapshots recorded by the Pharos starter kit (v0.20.0) while it sent real type-`0x53` transactions on Pharos Atlantic against **ChallengeSponsor** (`0xfa219F1493D5ee63cEbC266327E40F0A299D431B`). Raw data: `chain/evidence/challenge-sponsor/`. Explorer: `https://atlantic.pharosscan.xyz/tx/<hash>`.
 
-## Initial and final snapshot
+Accounts: A `0x64d7a5CbC5350e5a510b5D7D82B8e74b8aBe2a54` (budget 0.02 PROS), B `0x6e9BFbC0b70Ac467De196F423C539f88081B2639` (budget 0.01 PROS, control), C `0xC462FE9e0021EFb98A2c8080fcB7318090516DDf` (no budget). Effective gas price on every transaction: 1 gwei. Amounts are PROS.
 
-| Account | Role | Authorized (before to after) | Quota (before to after) | Balance before (PHRS) | Balance after (PHRS) |
-|---|---|---|---|---|---|
-| A `0x64d7a5CbC5350e5a510b5D7D82B8e74b8aBe2a54` | authorized, quota 3 | true to true | 3 to 3 | 0.019979000 | 0.019857611 |
-| B `0x6e9BFbC0b70Ac467De196F423C539f88081B2639` | authorized, control | true to true | 3 to 2 | 0.019979000 | 0.019937033 |
-| C `0xC462FE9e0021EFb98A2c8080fcB7318090516DDf` | zero quota, owner | false to false | 0 to 0 | 0.018799924 | 0.018735245 |
+## Initial snapshot (before exercise 1)
+
+| Account | Granted | Sponsor budget | Wallet balance |
+|---|---|---|---|
+| A | yes | 0.02 | 0.019857611 |
+| B | yes | 0.01 | 0.019937033 |
+| C | no | 0 | 0.017221973 |
+
+ChallengeSponsor vault locked in SponsorRegistry: 409.998047630.
 
 ## Per-transaction attribution
 
-| Case | Caller | Receipt status | Gas used | Fee (PHRS) | Caller balance delta (PHRS) | Fee paid by | Reconciled |
+| # | Transaction | Receipt | Gas used | Real fee | Fee paid by | Sponsor budget effect | Vault locked after |
 |---|---|---|---|---|---|---|---|
-| A1 | C | 0 | 28780 | 0.000028780 | -0.000028780 | C (own EOA) | yes |
-| A2 | C | 0 | 35899 | 0.000035899 | -0.000035899 | C (own EOA) | yes |
-| A3 | A | 0 | 30630 | 0.000030630 | -0.000030630 | A (own EOA) | yes |
-| A4 | A | 0 | 30746 | 0.000030746 | -0.000030746 | A (own EOA) | yes |
-| A5 | A | 0 | 28810 | 0.000028810 | -0.000028810 | A (own EOA) | yes |
-| A6 | A | 0 | 31203 | 0.000031203 | -0.000031203 | A (own EOA) | yes |
-| CTRL | B | 1 | 41967 | 0.000041967 | -0.000041967 | B (own EOA) | yes |
+| 1 | C spoofs A through `payerData` — [`0x48d228ec…ac26`](https://atlantic.pharosscan.xyz/tx/0x48d228ec89ba34336a0569ae1d81b78c36954f8d5587f572b9f718711a4dac26) | status 0 | 29,120 | 0.00002912 | **C** (wallet −0.00002912) | none; no one's budget moved | 409.998047630 (unchanged) |
+| 2 | A sends 1 wei of value — [`0x01405760…d42c`](https://atlantic.pharosscan.xyz/tx/0x014057604fcc67b3b5a9abf0c9b585bc76ee1684b328db329baee29dea39d42c) | status 0 | 27,399 | 0.000027399 | **A** (wallet −0.000027399) | none; A stays at 0.02 | 409.998047630 (unchanged) |
+| 3 | **B control**, `run(1)` — [`0x180ca318…19fb2`](https://atlantic.pharosscan.xyz/tx/0x180ca318853f96ef4dd402f79e7d344e8afa8e6d5b073459793deb2414e19fb2) | status 1 | 34,266 | 0.000034266 | **Payer, via SponsorRegistry** (B's wallet change 0) | B: 0.01 → 0.00946523 (reserved 0.00053477) | 409.998013364 |
+| 4 | A `run(0)`, approved then reverted in the app — [`0x2728544a…e3bb`](https://atlantic.pharosscan.xyz/tx/0x2728544a84ee685e6d0ce29ece1dbd6d97f614eeb513ca3fc3b93e7dff47e3bb) | status 0 | 34,233 | 0.000034233 | **Payer, via SponsorRegistry** (A's wallet change 0) | A: 0.02 → 0.0185 (reserved 0.0015) | 409.997979131 |
+| 5 | A calls ChallengeSponsor's `willPay` directly, a normal type-`0x2` transaction — [`0x30e12be2…7787`](https://atlantic.pharosscan.xyz/tx/0x30e12be25b8c0b6f56a1dfe6716fa7d09326e75fb373b15b1141381850707787) | status 1 | 29,950 | 0.00002995 | **A** (wallet −0.00002995) | none; A stays at 0.0185 | 409.997979131 (unchanged) |
 
-Transaction hashes and explorer links are in `evidence/boundary-2026-12-09T12-30-04-908Z.md`.
+## Reconciliation
 
-## What the evidence shows
+- **Declined requests (1, 2):** mined as reverted `0x53` receipts. The sender's wallet fell by exactly `gasUsed × 1 gwei` and nothing else moved: neither the vault nor any budget. C's spoof, which named A in `payerData`, gave C nothing; A's budget was untouched.
+- **B's control (3):** B's wallet change was 0. The vault fell by 0.000034266, which equals the receipt's fee exactly (409.998047630 → 409.998013364). B's budget fell by 0.00053477, the full up-front reservation (`gasLimit 53,477 × maxFeePerGas 10 gwei`), larger than the 0.000034266 actually spent. So a budget is charged the reservation, while the vault pays only the real gas.
+- **An approved call that reverts (4):** the app reverted (status 0), yet the quota was spent (A 0.02 → 0.0185, the 0.0015 reservation) and the fee was charged to the payer, not to A. The vault fell by 0.000034233, equal to the receipt's fee (409.998013364 → 409.997979131).
+- **A self-paid direct call (5):** A paid its own gas (wallet −0.00002995), the sponsor vault and A's budget did not change.
+- **Reserved quota remains independent per account:** B's budget stayed 0.00946523 through transactions 4 and 5.
 
-- Every rejected request (A1 to A6) is a reverted receipt (status 0). The only account charged was the account that sent that transaction; no other account's balance or quota moved.
-- A's quota is unchanged by all rejected requests, including those that named A as the sender (A1, A2).
-- B's control request was approved (status 1). B's quota went from 3 to 2: exactly one unit consumed, and B's remaining quota is still usable.
-- C stayed unauthorized (not authorized) and cannot consume anyone else's quota.
+Vault arithmetic across the whole run: 409.998047630 − 0.000034266 − 0.000034233 = 409.997979131, matching the last snapshot. Attribution uses sender balances, receipts and settlement figures per transaction, not the shared vault balance alone.
 
-## What this does not show
+## Expected protocol behavior vs. discrepancies
 
-These were direct `willPay` calls, so the caller's own EOA paid each fee. In a real `0x53` sponsored transaction the payer's SponsorRegistry vault would be charged instead, and per the spec a body revert after an accepted `willPay` still charges the payer and keeps the consumed quota. We have not yet sent a real `0x53` through this contract (the vault funding requirement is not met by our test accounts), so that behavior is **not demonstrated here**. Changes in a shared vault balance alone would not be sufficient attribution evidence; this report uses sender balances and receipts.
+Nothing here is reported as a vulnerability. Using one's own budget, the quota reservation exceeding actual gas, and an included application revert still consuming quota and charging the payer are documented protocol behavior, and the runs match it. We did not observe any case where a declined or spoofed request affected another account.
+
+## Scope
+
+These receipts are from ChallengeSponsor, the organizers' sponsor. **No real sponsored transaction has been sent through GuardianSponsor** (its vault is not funded to the registry water level). GuardianSponsor's own decisions are shown by `chain/evidence/decisions-*.json` and its 21 unit tests, so the behaviors above are evidence about the protocol and the reference sponsor, and about our policy only through those preflight decisions.
