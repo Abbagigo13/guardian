@@ -1,0 +1,51 @@
+{
+  "sponsor": "0xC08CD32E08C003510b6d26b94b636cA38dbd6Ce4",
+  "block": 34482198,
+  "fromBlock": 34398900,
+  "eventsComplete": true,
+  "accounts": {
+    "A": {
+      "address": "0x64d7a5CbC5350e5a510b5D7D82B8e74b8aBe2a54",
+      "granted": true,
+      "quotaRemaining": 2,
+      "balancePros": "0.019719207999878611"
+    },
+    "B": {
+      "address": "0x6e9BFbC0b70Ac467De196F423C539f88081B2639",
+      "granted": true,
+      "quotaRemaining": 2,
+      "balancePros": "0.019937032999958033"
+    },
+    "C": {
+      "address": "0xC462FE9e0021EFb98A2c8080fcB7318090516DDf",
+      "granted": false,
+      "quotaRemaining": 0,
+      "balancePros": "0.017127020997242973"
+    }
+  },
+  "vault": {
+    "lockedPros": "204.999916775",
+    "maxGasPriceGwei": "10.0",
+    "pendingExitPros": "0.0"
+  },
+  "events": [
+    {
+      "block": 34430283,
+      "tx": "0x78e1ac8464a0a7fa3b3f575ac76d66bb82c09f916a0cffdbe1923ba0c15f2086",
+      "sender": "0x6e9BFbC0b70Ac467De196F423C539f88081B2639",
+      "target": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+      "selector": "0xa444f5e9",
+      "gasLimit": 150000,
+      "remainingQuota": 2
+    },
+    {
+      "block": 34430306,
+      "tx": "0x4c7597d183979e53b80edf7d64c99ee6b3d3481e1d17f48e0589ce02626c5ffd",
+      "sender": "0x64d7a5CbC5350e5a510b5D7D82B8e74b8aBe2a54",
+      "target": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+      "selector": "0xa444f5e9",
+      "gasLimit": 150000,
+      "remainingQuota": 2
+    }
+  ]
+}

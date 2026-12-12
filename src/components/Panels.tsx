@@ -1,32 +1,8 @@
 import React from 'react';
-import { RefreshCw, Github } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { EXPLORER, REPO_URL, ROLES, decisions, deployments, type LiveState } from '../lib/chain';
-import { CHALLENGE_SPONSOR, RECEIPTS } from '../lib/receipts';
+import { CHALLENGE_RECEIPTS, CHALLENGE_SPONSOR, GUARDIAN_RECEIPTS, GUARDIAN_SPONSOR, GUARDIAN_STATE, type Receipt } from '../lib/receipts';
 import { AddrLink, Badge, Card, Section, TxLink, phrs } from './ui';
-
-export const Header: React.FC = () => (
-  <header className="sticky top-0 z-40 bg-[#141414]/95 backdrop-blur-md border-b border-[#262626]">
-    <div className="max-w-[1100px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <a href="#top" className="flex items-center gap-2.5 font-display font-semibold text-white">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M12 2L21 7V17L12 22L3 17V7L12 2Z" fill="#1A3BFF" fillOpacity="0.18" stroke="#1A3BFF" strokeWidth="1.5" />
-          <path d="M12 2V12M12 12L21 7M12 12L3 7M12 12V22" stroke="#1A3BFF" strokeWidth="1.4" />
-        </svg>
-        Guardian
-        <span className="hidden sm:inline font-mono text-xs text-[#A3A3A3] font-normal">Pharos Atlantic · 688689</span>
-      </a>
-      <nav className="flex items-center gap-4 text-sm text-[#A3A3A3]">
-        <a href="#state" className="hover:text-white">Live state</a>
-        <a href="#receipts" className="hover:text-white">0x53 receipts</a>
-        <a href="#decisions" className="hover:text-white">Decisions</a>
-        <a href="#preflight" className="hover:text-white">Preflight</a>
-        <a href={REPO_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:text-white">
-          <Github className="w-4 h-4" /> Repo
-        </a>
-      </nav>
-    </div>
-  </header>
-);
 
 export const Hero: React.FC = () => (
   <section id="top" className="bg-grid-dark border-b border-[#262626] py-14">
@@ -41,6 +17,10 @@ export const Hero: React.FC = () => (
       </p>
       <div className="flex flex-wrap gap-3 text-sm">
         <span className="text-[#A3A3A3]">GuardianSponsor v2</span> <AddrLink address={deployments.guardianSponsor} full />
+      </div>
+      <div className="flex flex-wrap gap-3 pt-2">
+        <a href="#/how-it-works" className="inline-flex items-center rounded-full bg-[#1A3BFF] hover:bg-[#254EDB] px-6 py-3 text-sm font-medium text-white">How it works</a>
+        <a href="#/docs" className="inline-flex items-center rounded-full border border-[#333] hover:border-[#525252] px-6 py-3 text-sm font-medium text-white">Read the docs</a>
       </div>
     </div>
   </section>
@@ -136,49 +116,86 @@ export const AccountsPanel: React.FC<{ live: LiveState | null }> = ({ live }) =>
   </Section>
 );
 
-export const ReceiptsPanel: React.FC = () => (
-  <Section
-    id="receipts"
-    title="Real 0x53 receipts on Atlantic"
-    intro="Sent with the Pharos starter kit against the organizers’ ChallengeSponsor, which is what the challenge uses for its on-chain requirement. They show the protocol rules our policy is built around: declines, the control, and what an application revert costs."
-  >
-    <Card className="p-0 overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="text-left text-[#A3A3A3] border-b border-[#262626]">
-            <th className="px-4 py-3 font-medium">#</th>
-            <th className="px-4 py-3 font-medium">What</th>
-            <th className="px-4 py-3 font-medium">Type</th>
-            <th className="px-4 py-3 font-medium">Receipt</th>
-            <th className="px-4 py-3 font-medium">Fee (PROS)</th>
-            <th className="px-4 py-3 font-medium">Fee paid by</th>
-            <th className="px-4 py-3 font-medium">Budget effect</th>
-            <th className="px-4 py-3 font-medium">Tx</th>
+const ReceiptTable: React.FC<{ rows: Receipt[] }> = ({ rows }) => (
+  <Card className="p-0 overflow-x-auto">
+    <table className="w-full text-sm">
+      <thead>
+        <tr className="text-left text-[#A3A3A3] border-b border-[#262626]">
+          <th className="px-4 py-3 font-medium">#</th>
+          <th className="px-4 py-3 font-medium">What</th>
+          <th className="px-4 py-3 font-medium">Type</th>
+          <th className="px-4 py-3 font-medium">Receipt</th>
+          <th className="px-4 py-3 font-medium">Fee (PROS)</th>
+          <th className="px-4 py-3 font-medium">Fee paid by</th>
+          <th className="px-4 py-3 font-medium">Effect</th>
+          <th className="px-4 py-3 font-medium">Tx</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.n} className="border-b border-[#262626] last:border-0 align-top">
+            <td className="px-4 py-3 font-mono text-[#93C5FD]">{r.n}</td>
+            <td className="px-4 py-3">{r.what}</td>
+            <td className="px-4 py-3 font-mono">{r.type}</td>
+            <td className="px-4 py-3"><Badge tone={r.status === 'success' ? 'ok' : 'bad'}>{r.status}</Badge></td>
+            <td className="px-4 py-3 font-mono tabular-nums">{r.feePros}</td>
+            <td className="px-4 py-3">{r.paidBy}</td>
+            <td className="px-4 py-3">{r.effect}</td>
+            <td className="px-4 py-3"><TxLink hash={r.hash} /></td>
           </tr>
-        </thead>
-        <tbody>
-          {RECEIPTS.map((r) => (
-            <tr key={r.n} className="border-b border-[#262626] last:border-0 align-top">
-              <td className="px-4 py-3 font-mono text-[#93C5FD]">{r.n}</td>
-              <td className="px-4 py-3">{r.what}</td>
-              <td className="px-4 py-3 font-mono">{r.type}</td>
-              <td className="px-4 py-3"><Badge tone={r.status === 'success' ? 'ok' : 'bad'}>{r.status}</Badge></td>
-              <td className="px-4 py-3 font-mono tabular-nums">{r.feePros}</td>
-              <td className="px-4 py-3">{r.paidBy}</td>
-              <td className="px-4 py-3">{r.budgetEffect}</td>
-              <td className="px-4 py-3"><TxLink hash={r.hash} /></td>
-            </tr>
+        ))}
+      </tbody>
+    </table>
+  </Card>
+);
+
+export const ReceiptsPanel: React.FC = () => (
+  <>
+    <Section
+      id="receipts"
+      title="Real 0x53 receipts through GuardianSponsor"
+      intro="Sent on Pharos Atlantic with the Pharos starter kit, with GuardianSponsor as the payer. Two requests were approved and five were declined. The receipts, the contract’s Sponsored events, the quotas and the wallet balances all agree."
+    >
+      <ReceiptTable rows={GUARDIAN_RECEIPTS} />
+      <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card>
+          <div className="text-sm text-[#A3A3A3]">Sponsored events</div>
+          <p className="mt-1 text-sm text-[#EAE7E1]">Exactly two: one for B’s control and one for A’s reverting call. None for the five declines.</p>
+          {GUARDIAN_STATE.events.map((e) => (
+            <div key={e.tx} className="mt-2 text-sm"><span className="font-mono">{e.sender}</span> · block {e.block.toLocaleString()} · <TxLink hash={e.tx} /></div>
           ))}
-        </tbody>
-      </table>
-    </Card>
-    <p className="mt-4 text-sm text-[#A3A3A3] max-w-3xl">
-      The sponsor’s locked vault ({' '}
-      <a className="text-[#93C5FD] hover:underline" href={`${EXPLORER}/address/${CHALLENGE_SPONSOR}`} target="_blank" rel="noreferrer">ChallengeSponsor</a>
-      ) fell from 409.998047630 to 409.997979131 PROS across the run: exactly the real fees of transactions 3 and 4. Full reconciliation is in{' '}
-      <a className="text-[#93C5FD] hover:underline" href={`${REPO_URL}/blob/main/chain/docs/FEE_ATTRIBUTION.md`} target="_blank" rel="noreferrer">FEE_ATTRIBUTION.md</a>.
-    </p>
-  </Section>
+        </Card>
+        <Card>
+          <div className="text-sm text-[#A3A3A3]">Quota after the run</div>
+          <p className="mt-1 font-mono text-[15px]">A {GUARDIAN_STATE.quotaAfter.A} · B {GUARDIAN_STATE.quotaAfter.B} · C {GUARDIAN_STATE.quotaAfter.C} (no grant)</p>
+          <p className="mt-2 text-sm text-[#A3A3A3]">Each started at 3 (C at 0). Only the two approved requests used quota.</p>
+        </Card>
+        <Card>
+          <div className="text-sm text-[#A3A3A3]">Vault, 205 funded by Pharos</div>
+          <p className="mt-1 font-mono text-[15px]">{GUARDIAN_STATE.vaultBefore} to {GUARDIAN_STATE.vaultAfter} PROS</p>
+          <p className="mt-2 text-sm text-[#A3A3A3]">The drop, 0.000083225, equals receipts 1 and 2 (0.000041629 + 0.000041596). The five declines cost the vault nothing.</p>
+        </Card>
+      </div>
+      <p className="mt-4 text-sm text-[#A3A3A3] max-w-3xl">
+        Contract:{' '}
+        <a className="text-[#93C5FD] hover:underline" href={`${EXPLORER}/address/${GUARDIAN_SPONSOR}`} target="_blank" rel="noreferrer">GuardianSponsor v2</a>
+        . Full reconciliation:{' '}
+        <a className="text-[#93C5FD] hover:underline" href={`${REPO_URL}/blob/main/chain/docs/FEE_ATTRIBUTION.md`} target="_blank" rel="noreferrer">FEE_ATTRIBUTION.md</a>.
+      </p>
+    </Section>
+
+    <Section
+      id="challenge-receipts"
+      title="Receipts against ChallengeSponsor"
+      intro="The organizers’ reference sponsor, exercised with starter-kit challenges 01 and 02. They confirm the same protocol rules on a second payer."
+    >
+      <ReceiptTable rows={CHALLENGE_RECEIPTS} />
+      <p className="mt-4 text-sm text-[#A3A3A3] max-w-3xl">
+        <a className="text-[#93C5FD] hover:underline" href={`${EXPLORER}/address/${CHALLENGE_SPONSOR}`} target="_blank" rel="noreferrer">ChallengeSponsor</a>
+        {' '}vault: 409.998047630 to 409.997979131 PROS, exactly the real fees of receipts 3 and 4.
+      </p>
+    </Section>
+  </>
 );
 
 export const DecisionsPanel: React.FC = () => (
@@ -220,18 +237,12 @@ export const DecisionsPanel: React.FC = () => (
 );
 
 export const Limitations: React.FC = () => (
-  <Section id="limits" title="What this does not show yet">
+  <Section id="limits" title="Limits and scope">
     <Card className="border-amber-500/30">
       <ul className="list-disc pl-5 space-y-2 text-[15px] text-[#EAE7E1]">
-        <li>
-          The real <code>0x53</code> receipts above went through <strong>ChallengeSponsor</strong>. No sponsored transaction
-          has been sent through GuardianSponsor itself, because its vault is not funded to the registry water level.
-          Funding was requested from Pharos.
-        </li>
-        <li>
-          GuardianSponsor’s behavior is shown by its 21 unit tests and by the read-only decisions it returns on-chain.
-        </li>
-        <li>The preflight below is read-only and reflects the contract’s current on-chain state. It cannot change a protocol rule: an included application revert still consumes quota and charges the payer.</li>
+        <li>The seven receipts through GuardianSponsor are a deliberate boundary set, not a stress test. They show each documented check being enforced once, with real fees and quotas.</li>
+        <li>A preflight reads the contract’s current state. Another transaction in the same block can change the outcome, and it cannot change a protocol rule: an included application revert still consumes quota and charges the payer.</li>
+        <li>Off-chain vouchers through <code>payerData</code> are not implemented. <code>payerData</code> is ignored by design.</li>
         <li>Testnet reference code, not audited.</li>
       </ul>
       <p className="mt-4 text-sm text-[#A3A3A3]">
