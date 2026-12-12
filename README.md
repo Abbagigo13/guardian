@@ -1,4 +1,4 @@
-﻿# Guardian — a willPay policy for Pharos sponsored transactions
+# Guardian — a willPay policy for Pharos sponsored transactions
 
 Submission for **Build Gasless on Pharos: Developer Challenge** (Pharos Atlantic Testnet, chain ID 688689), **Track 1: Custom willPay Policy Contract**.
 
